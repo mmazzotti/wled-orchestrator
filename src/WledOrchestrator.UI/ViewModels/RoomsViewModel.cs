@@ -98,10 +98,10 @@ public partial class RoomsViewModel : ViewModelBase
             SegmentId = PlacementSegment.SegmentId,
             StartX = 10,
             StartY = 10,
-            EndX = 150,
-            EndY = 10,
             DisplayLengthCm = _layoutService.ConvertPixelsToCentimeters(PlacementSegment)
         };
+        placement.EndX = placement.StartX + placement.DisplayLengthCm;
+        placement.EndY = placement.StartY;
 
         SelectedRoom.SegmentPlacements.Add(placement);
         SelectedPlacement = placement;

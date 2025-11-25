@@ -57,7 +57,7 @@
                 </Grid.ColumnDefinitions>
 
                 <Border BorderBrush="LightGray" BorderThickness="1" Margin="0,0,8,0">
-                    <Canvas Height="300" Background="#08000000">
+                    <Canvas x:Name="RoomCanvas" Height="300" Background="#08000000">
                         <ItemsControl ItemsSource="{Binding SelectedRoom.SegmentPlacements}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -72,16 +72,32 @@
                             </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#FF3AAFA9" Opacity="0.8" CornerRadius="4"
-                                            Width="{Binding DisplayLengthCm}"
-                                            Height="6">
+                                    <Thumb Width="{Binding DisplayLengthCm}"
+                                           Height="12"
+                                           Cursor="Hand"
+                                           DragDelta="SegmentThumb_DragDelta"
+                                           MouseMove="SegmentThumb_MouseMove"
+                                           RenderTransformOrigin="0,0.5">
+                                        <Thumb.RenderTransform>
+                                            <RotateTransform Angle="{Binding RotationDegrees}" />
+                                        </Thumb.RenderTransform>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#FF3AAFA9"
+                                                        Opacity="0.85"
+                                                        Height="6"
+                                                        CornerRadius="4"
+                                                        VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
                                         <ToolTipService.ToolTip>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding SegmentId}" />
                                                 <TextBlock Text="{Binding DisplayLengthCm, StringFormat={}{0:F0} cm}" />
+                                                <TextBlock Text="{Binding RotationDegrees, StringFormat={}{0:F0}°}" />
                                             </StackPanel>
                                         </ToolTipService.ToolTip>
-                                    </Border>
+                                    </Thumb>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

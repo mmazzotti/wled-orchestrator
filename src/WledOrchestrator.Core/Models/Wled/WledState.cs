@@ -24,7 +24,7 @@ public sealed class WledStateUpdate
 
     [JsonPropertyName("seg")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IReadOnlyList<WledSegmentState>? Segments { get; set; }
+    public IReadOnlyList<WledSegmentUpdate>? Segments { get; set; }
 }
 
 public sealed class WledSegmentState

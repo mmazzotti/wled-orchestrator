@@ -28,6 +28,14 @@ public sealed class RoomLayoutService : IRoomLayoutService
             }
 
             placement.DisplayLengthCm = ConvertPixelsToCentimeters(segment);
+            var radians = Math.Atan2(placement.EndY - placement.StartY, placement.EndX - placement.StartX);
+            if (double.IsNaN(radians) || Math.Abs(placement.EndX - placement.StartX) < double.Epsilon && Math.Abs(placement.EndY - placement.StartY) < double.Epsilon)
+            {
+                radians = placement.RotationDegrees * Math.PI / 180;
+            }
+
+            placement.EndX = placement.StartX + Math.Cos(radians) * placement.DisplayLengthCm;
+            placement.EndY = placement.StartY + Math.Sin(radians) * placement.DisplayLengthCm;
         }
     }
 

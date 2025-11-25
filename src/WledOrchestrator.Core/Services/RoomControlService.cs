@@ -1,4 +1,3 @@
-using System.Text.Json;
 using WledOrchestrator.Core.Models.Rooms;
 using WledOrchestrator.Core.Models.Wled;
 
@@ -37,15 +36,13 @@ public sealed class RoomControlService : IRoomControlService
         var instanceGroups = GroupPlacementsByInstance(room);
         foreach (var (instance, placements) in instanceGroups)
         {
-            var segments = new List<WledSegmentState>();
+            var segments = new List<WledSegmentUpdate>();
             foreach (var placement in placements)
             {
-                segments.Add(new WledSegmentState
+                segments.Add(new WledSegmentUpdate
                 {
                     Id = placement.SegmentId,
-                    Colors = BuildColorArray(primary, secondary),
-                    Start = 0,
-                    Length = instance.Segments.FirstOrDefault(s => s.SegmentId == placement.SegmentId)?.Length ?? 0
+                    Colors = BuildColorArray(primary, secondary)
                 });
             }
 
@@ -59,19 +56,16 @@ public sealed class RoomControlService : IRoomControlService
         var instanceGroups = GroupPlacementsByInstance(room);
         foreach (var (instance, placements) in instanceGroups)
         {
-            var segments = new List<WledSegmentState>();
+            var segments = new List<WledSegmentUpdate>();
             foreach (var placement in placements)
             {
-                segments.Add(new WledSegmentState
+                segments.Add(new WledSegmentUpdate
                 {
                     Id = placement.SegmentId,
                     EffectId = effectId,
                     PaletteId = paletteId,
-                    Options = new()
-                    {
-                        ["sx"] = JsonSerializer.SerializeToElement(speed),
-                        ["ix"] = JsonSerializer.SerializeToElement(intensity)
-                    }
+                    Speed = speed,
+                    Intensity = intensity
                 });
             }
 
@@ -95,21 +89,21 @@ public sealed class RoomControlService : IRoomControlService
         return result;
     }
 
-    private static IReadOnlyList<IReadOnlyList<int>> BuildColorArray(RgbwColor primary, RgbwColor? secondary)
+    private static List<List<int>> BuildColorArray(RgbwColor primary, RgbwColor? secondary)
     {
-        var colors = new List<IReadOnlyList<int>>
+        var colors = new List<List<int>>
         {
-            primary.W > 0
-                ? new[] { primary.R, primary.G, primary.B, primary.W }.Cast<int>().ToArray()
-                : new[] { primary.R, primary.G, primary.B }.Cast<int>().ToArray()
+            (primary.W > 0
+                ? new[] { primary.R, primary.G, primary.B, primary.W }
+                : new[] { primary.R, primary.G, primary.B }).Select(v => (int)v).ToList()
         };
 
         if (secondary.HasValue)
         {
             var value = secondary.Value;
-            colors.Add(value.W > 0
-                ? new[] { value.R, value.G, value.B, value.W }.Cast<int>().ToArray()
-                : new[] { value.R, value.G, value.B }.Cast<int>().ToArray());
+            colors.Add((value.W > 0
+                ? new[] { value.R, value.G, value.B, value.W }
+                : new[] { value.R, value.G, value.B }).Select(v => (int)v).ToList());
         }
 
         return colors;

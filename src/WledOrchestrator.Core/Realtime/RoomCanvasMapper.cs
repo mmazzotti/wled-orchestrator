@@ -71,8 +71,10 @@ public sealed class RoomCanvasMapper : IRoomCanvasMapper
         var length = Math.Sqrt(dx * dx + dy * dy);
         if (length <= double.Epsilon)
         {
-            dx = segment.Length;
-            dy = 0;
+            var radians = placement.RotationDegrees * Math.PI / 180;
+            var physicalLength = placement.DisplayLengthCm > 0 ? placement.DisplayLengthCm : segment.Length;
+            dx = Math.Cos(radians) * physicalLength;
+            dy = Math.Sin(radians) * physicalLength;
             length = Math.Sqrt(dx * dx + dy * dy);
         }
 
