@@ -1,0 +1,48 @@
+<UserControl x:Class="WledOrchestrator.UI.Views.InstancesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ListBox Grid.Row="0"
+                 ItemsSource="{Binding Instances}"
+                 SelectedItem="{Binding SelectedInstance}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding HostnameOrIp}" FontSize="11" Foreground="Gray" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="1" Margin="0,8,0,0">
+            <TextBlock Text="Name" />
+            <TextBox Text="{Binding NewInstanceName, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="Host" Margin="0,4,0,0" />
+            <TextBox Text="{Binding NewInstanceHost, UpdateSourceTrigger=PropertyChanged}" />
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                <StackPanel Width="100">
+                    <TextBlock Text="HTTP" />
+                    <TextBox Text="{Binding NewInstanceHttpPort}" />
+                </StackPanel>
+                <StackPanel Width="100" Margin="8,0,0,0">
+                    <TextBlock Text="Realtime" />
+                    <TextBox Text="{Binding NewInstanceRealtimePort}" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Button Content="Add" Command="{Binding AddInstanceCommand}" />
+                <Button Content="Remove" Command="{Binding RemoveInstanceCommand}" />
+                <Button Content="Refresh" Command="{Binding RefreshInstanceCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

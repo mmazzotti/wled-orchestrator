@@ -1,0 +1,124 @@
+<UserControl x:Class="WledOrchestrator.UI.Views.RoomsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="180" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Add" Command="{Binding AddRoomCommand}" />
+                <Button Content="Remove" Command="{Binding RemoveRoomCommand}" />
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Rooms}"
+                     SelectedItem="{Binding SelectedRoom}"
+                     DisplayMemberPath="Name"
+                     Height="200" />
+            <Button Content="Save Room" Command="{Binding SaveRoomCommand}" />
+        </StackPanel>
+
+        <Grid Grid.Column="1" Margin="12,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Room Name" VerticalAlignment="Center" />
+                <TextBox Text="{Binding SelectedRoom.Name, UpdateSourceTrigger=PropertyChanged}"
+                         Width="200"
+                         Margin="8,0,0,0" />
+            </StackPanel>
+
+            <GroupBox Header="Walls" Grid.Row="1" Margin="0,8,0,0">
+                <ItemsControl ItemsSource="{Binding SelectedRoom.Walls}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,4">
+                                <TextBox Text="{Binding Name}" Width="100" />
+                                <TextBox Text="{Binding WidthCm}" Width="60" Margin="8,0,0,0" />
+                                <TextBox Text="{Binding HeightCm}" Width="60" Margin="8,0,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </GroupBox>
+
+            <Grid Grid.Row="2" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border BorderBrush="LightGray" BorderThickness="1" Margin="0,0,8,0">
+                    <Canvas x:Name="RoomCanvas" Height="300" Background="#08000000">
+                        <ItemsControl ItemsSource="{Binding SelectedRoom.SegmentPlacements}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding StartX}" />
+                                    <Setter Property="Canvas.Top" Value="{Binding StartY}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Thumb Width="{Binding DisplayLengthCm}"
+                                           Height="12"
+                                           Cursor="Hand"
+                                           DragDelta="SegmentThumb_DragDelta"
+                                           MouseMove="SegmentThumb_MouseMove"
+                                           RenderTransformOrigin="0,0.5">
+                                        <Thumb.RenderTransform>
+                                            <RotateTransform Angle="{Binding RotationDegrees}" />
+                                        </Thumb.RenderTransform>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#FF3AAFA9"
+                                                        Opacity="0.85"
+                                                        Height="6"
+                                                        CornerRadius="4"
+                                                        VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                        <ToolTipService.ToolTip>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding SegmentId}" />
+                                                <TextBlock Text="{Binding DisplayLengthCm, StringFormat={}{0:F0} cm}" />
+                                                <TextBlock Text="{Binding RotationDegrees, StringFormat={}{0:F0}°}" />
+                                            </StackPanel>
+                                        </ToolTipService.ToolTip>
+                                    </Thumb>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Canvas>
+                </Border>
+
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Instance" />
+                    <ComboBox ItemsSource="{Binding Instances}"
+                              SelectedItem="{Binding PlacementInstance}"
+                              DisplayMemberPath="Name" />
+                    <TextBlock Text="Segment" Margin="0,8,0,0" />
+                    <ComboBox ItemsSource="{Binding PlacementInstance.Segments}"
+                              SelectedItem="{Binding PlacementSegment}"
+                              DisplayMemberPath="Name" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Add Segment" Command="{Binding AddPlacementCommand}" />
+                        <Button Content="Remove" Command="{Binding RemovePlacementCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
